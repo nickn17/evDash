@@ -474,7 +474,7 @@ void EvDashMobileRelay::sendSnapshot()
   json += ",\"socBms\":" + jsonNumber(p.socPercBms, 1);
   json += ",\"soh\":" + jsonNumber(p.sohPerc, 1);
   if (p.sohAvgPerc >= 0) json += ",\"sohAvgPerc\":" + jsonNumber(p.sohAvgPerc, 2);
-  if (p.moduleSohMinPerc >= 0) json += ",\"moduleSohMinPerc\":" + jsonNumber(p.moduleSohMinPerc, 2);
+  if (p.psaD426Min >= 0) json += ",\"psaD426Min\":" + jsonNumber(p.psaD426Min, 2);
   json += ",\"powKw\":" + jsonNumber(p.batPowerKw, 2);
   json += ",\"powKwh100\":" + jsonNumber(p.batPowerKwh100, 2);
   json += ",\"batV\":" + jsonNumber(p.batVoltage, 1);

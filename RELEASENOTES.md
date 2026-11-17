@@ -1,5 +1,9 @@
 # RELEASE NOTES
 
+### Unreleased 2026-11-17
+- Peugeot e-208: the headline SoH now always comes from the current BMS D860 reading. D426 is an unverified table, shown only on the battery detail screen as `D426 UNVER`; it is not module SoH and cannot override D860.
+- SD/JSON/BLE exports keep its neutral `psaD426Min` field separate from the D860 SoH. Recalibrated D860 readings can rise as well as fall; invalid/truncated responses retain the last valid reading.
+
 ### V5.0.10 2026-10-22
 - M5 GPS Module v2.1 (ATGM336H/AT6668) now really outputs RMC, so GPS speed and the date work:
   - The CASIC init sent `PCAS03,1,0,0,1,0,0,0,0`, meant as "GGA + RMC". The field order is GGA, GLL, GSA, GSV, RMC, VTG, ZDA, ANT, so that string enabled GSV instead of RMC - and `PCAS00` saved it into the module. A module set up this way sends positions only: no speed (the Sentry GPS wake never had one to compare with 5 km/h) and no date. The init now sends `PCAS03,1,0,0,0,1,0,0,0` (GGA + RMC) and saves it, so one boot with the GPS module type set to "v2.1" repairs a module that was already configured the old way.

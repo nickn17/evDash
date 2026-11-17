@@ -209,8 +209,8 @@ typedef struct
   float socPerc;
   float socPercPrevious;
   float sohPerc;
-  float sohAvgPerc;       // PSA D860 BMS aggregate, not the D426 minimum
-  float moduleSohMinPerc; // PSA D426 group minimum, not a pack-capacity test
+  float sohAvgPerc;       // PSA D860 BMS SoH; legacy name, not an arithmetic average
+  float psaD426Min; // Minimum of unverified D426 /16 table, detail only
   float cumulativeEnergyChargedKWh;
   float cumulativeEnergyChargedKWhStart;
   float cumulativeEnergyDischargedKWh;

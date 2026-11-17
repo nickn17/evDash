@@ -121,7 +121,7 @@ void LiveData::initParams()
   params.socPercPrevious = -1;
   params.sohPerc = -1;
   params.sohAvgPerc = -1;
-  params.moduleSohMinPerc = -1;
+  params.psaD426Min = -1;
   params.cumulativeEnergyChargedKWh = -1;
   params.cumulativeEnergyChargedKWhStart = -1;
   params.cumulativeEnergyDischargedKWh = -1;

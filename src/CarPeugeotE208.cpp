@@ -5,6 +5,7 @@
 #include <sys/time.h>
 #include "LiveData.h"
 #include "CarPeugeotE208.h"
+#include "PsaSoh.h"
 #include <vector>
 
 #define commandQueueLoopFromPeugeotE208 11
@@ -183,8 +184,9 @@ namespace
 */
 void CarPeugeotE208::activateCommandQueue()
 {
+  liveData->params.sohPerc = -1;
   liveData->params.sohAvgPerc = -1;
-  liveData->params.moduleSohMinPerc = -1;
+  liveData->params.psaD426Min = -1;
   std::vector<String> commandQueuePeugeotE208 = {
       "AT Z",    // Reset all
       "AT I",    // Print the version ID
@@ -219,8 +221,8 @@ void CarPeugeotE208::activateCommandQueue()
       "22D86F1", // cell min V
       "22D8701", // cell max V
       "22D43C1", // lowest cell index
-      "22D8601", // BMS SoH summary (not a verified mean of D426)
-      "22D4261", // BMS group SoH minimum (not an independent capacity test)
+      "22D8601", // BMS SoH: sole headline source (not an arithmetic mean)
+      "22D4261", // Unverified D426 table: detail only, not module health
       "22D8651", // remaining usable energy
       "22D8221", // 12V aux
       "22D8711", // max charge / regen power
@@ -427,38 +429,11 @@ void CarPeugeotE208::parseRowMerged()
       return;
     }
 
-    if (did == "D860")
+    if (did == "D860" || did == "D426")
     {
-      const float soh = hexToDecPart(response, 8, 12, 2, false) / 16.0;
-      if (inRange(soh, 0, 100))
-      {
-        liveData->params.sohAvgPerc = soh;
-        if (!inRange(liveData->params.moduleSohMinPerc, 0, 100))
-          liveData->params.sohPerc = soh;
-      }
-      return;
-    }
-
-    if (did == "D426")
-    {
-      bool found = false;
-      float minSoh = 100;
-      for (uint16_t from = 6; from + 4 <= response.length(); from += 4)
-      {
-        float soh = hexToDecPart(response, from, from + 4, 2, false) / 16.0;
-        if (soh > 100 && soh <= 110)
-          soh = 100;
-        if (inRange(soh, 50, 100) && (!found || soh < minSoh))
-        {
-          minSoh = soh;
-          found = true;
-        }
-      }
-      if (found)
-      {
-        liveData->params.moduleSohMinPerc = minSoh;
-        liveData->params.sohPerc = minSoh;
-      }
+      applyPsaSohResponse(response.c_str(), response.length(),
+                          liveData->params.sohPerc, liveData->params.sohAvgPerc,
+                          liveData->params.psaD426Min);
       return;
     }
 

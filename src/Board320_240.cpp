@@ -1623,7 +1623,7 @@ bool Board320_240::buildContributePayloadV2(String &outJson, bool useReadableTsF
   }
   setJsonNumber(jsonData, "soh", liveData->params.sohPerc, 1);
   if (liveData->params.sohAvgPerc >= 0) setJsonNumber(jsonData, "sohAvgPerc", liveData->params.sohAvgPerc, 2);
-  if (liveData->params.moduleSohMinPerc >= 0) setJsonNumber(jsonData, "moduleSohMinPerc", liveData->params.moduleSohMinPerc, 2);
+  if (liveData->params.psaD426Min >= 0) setJsonNumber(jsonData, "psaD426Min", liveData->params.psaD426Min, 2);
   setJsonNumber(jsonData, "powKw", liveData->params.batPowerKw, 3);
   setJsonNumber(jsonData, "powKwh100", liveData->params.batPowerKwh100, 3);
   setJsonNumber(jsonData, "batV", liveData->params.batVoltage, 1);
@@ -4770,7 +4770,7 @@ bool Board320_240::netSendData(bool sendAbrp)
       jsonData["socPercBms"] = liveData->params.socPercBms;
     jsonData["sohPerc"] = liveData->params.sohPerc;
     if (liveData->params.sohAvgPerc >= 0) jsonData["sohAvgPerc"] = liveData->params.sohAvgPerc;
-    if (liveData->params.moduleSohMinPerc >= 0) jsonData["moduleSohMinPerc"] = liveData->params.moduleSohMinPerc;
+    if (liveData->params.psaD426Min >= 0) jsonData["psaD426Min"] = liveData->params.psaD426Min;
     jsonData["batPowerKw"] = liveData->params.batPowerKw;
     jsonData["batPowerAmp"] = liveData->params.batPowerAmp;
     jsonData["batVoltage"] = liveData->params.batVoltage;
