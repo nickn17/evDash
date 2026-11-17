@@ -680,6 +680,8 @@ namespace
     jsonData["socPerc"] = liveData->params.socPerc;
     jsonData["socPercBms"] = liveData->params.socPercBms;
     jsonData["sohPerc"] = liveData->params.sohPerc;
+    if (liveData->params.sohAvgPerc >= 0) jsonData["sohAvgPerc"] = liveData->params.sohAvgPerc;
+    if (liveData->params.moduleSohMinPerc >= 0) jsonData["moduleSohMinPerc"] = liveData->params.moduleSohMinPerc;
     jsonData["powKwh100"] = liveData->params.batPowerKwh100;
     jsonData["speedKmh"] = liveData->params.speedKmh;
     jsonData["motorRpm"] = liveData->params.motor1Rpm;

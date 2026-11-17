@@ -74,6 +74,8 @@ void Board320_240::drawSceneMain()
   // socPerc
   sprintf(tmpStr1, (liveData->params.socPerc == -1 ? "n/a" : "%01.00f%%"), liveData->params.socPerc);
   sprintf(tmpStr2, (liveData->params.sohPerc == -1) ? "SOC/SOH?" : (liveData->params.sohPerc == 100.0 ? "SOC/H%01.00f%%" : "SOC/H%01.01f%%"), liveData->params.sohPerc);
+  if (liveData->settings.carType == CAR_PEUGEOT_E208 && liveData->params.sohPerc >= 0)
+    snprintf(tmpStr2, sizeof(tmpStr2), liveData->params.moduleSohMinPerc >= 0 ? "SOC/MIN%.0f" : "SOC/BMS%.0f", liveData->params.sohPerc);
   drawBigCell(0, 0, 1, 1, ((liveData->params.socPerc == 255) ? "---" : tmpStr1), tmpStr2,
               (liveData->params.socPerc < 10 || (liveData->params.sohPerc != -1 && liveData->params.sohPerc < 100) ? TFT_RED : (liveData->params.socPerc > 80 ? TFT_DARKGREEN2 : TFT_DEFAULT_BK)), TFT_WHITE);
 
@@ -789,6 +791,21 @@ void Board320_240::drawSceneBatteryCells()
 {
   int32_t posx, posy;
   int32_t lastPosY = 64 - 16;
+
+  // Keep the two PSA indicators visible side by side; neither is cell voltage.
+  if (liveData->settings.carType == CAR_PEUGEOT_E208)
+  {
+    // Compact built-in font leaves room for the existing <PG 1/2> indicator.
+    spr.fillRect(160, 0, 160, 32, TFT_TEMP);
+    spr.setTextFont(1);
+    spr.setTextSize(1);
+    spr.setTextDatum(TL_DATUM);
+    spr.setTextColor(TFT_CYAN);
+    snprintf(tmpStr1, sizeof(tmpStr1), liveData->params.sohAvgPerc >= 0 ? "D860 BMS %.2f%%" : "D860 BMS n/a", liveData->params.sohAvgPerc);
+    spr.drawString(tmpStr1, 164, 2);
+    snprintf(tmpStr1, sizeof(tmpStr1), liveData->params.moduleSohMinPerc >= 0 ? "D426 MIN %.2f%%" : "D426 MIN n/a", liveData->params.moduleSohMinPerc);
+    spr.drawString(tmpStr1, 164, 14);
+  }
 
   sprintf(tmpStr1, ((liveData->settings.temperatureUnit == 'c') ? "%01.00f%cC" : "%01.01f%cF"), liveData->celsius2temperature(liveData->params.batHeaterC), char(127));
   drawSmallCell(0, 0, 1, 1, tmpStr1, "HEATER", TFT_TEMP, TFT_CYAN);

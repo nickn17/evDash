@@ -183,6 +183,8 @@ namespace
 */
 void CarPeugeotE208::activateCommandQueue()
 {
+  liveData->params.sohAvgPerc = -1;
+  liveData->params.moduleSohMinPerc = -1;
   std::vector<String> commandQueuePeugeotE208 = {
       "AT Z",    // Reset all
       "AT I",    // Print the version ID
@@ -217,8 +219,8 @@ void CarPeugeotE208::activateCommandQueue()
       "22D86F1", // cell min V
       "22D8701", // cell max V
       "22D43C1", // lowest cell index
-      "22D8601", // SOH avg fallback
-      "22D4261", // SOH weakest block
+      "22D8601", // BMS SoH summary (not a verified mean of D426)
+      "22D4261", // BMS group SoH minimum (not an independent capacity test)
       "22D8651", // remaining usable energy
       "22D8221", // 12V aux
       "22D8711", // max charge / regen power
@@ -428,8 +430,12 @@ void CarPeugeotE208::parseRowMerged()
     if (did == "D860")
     {
       const float soh = hexToDecPart(response, 8, 12, 2, false) / 16.0;
-      if (inRange(soh, 0, 100) && !inRange(liveData->params.sohPerc, 0, 100))
-        liveData->params.sohPerc = soh;
+      if (inRange(soh, 0, 100))
+      {
+        liveData->params.sohAvgPerc = soh;
+        if (!inRange(liveData->params.moduleSohMinPerc, 0, 100))
+          liveData->params.sohPerc = soh;
+      }
       return;
     }
 
@@ -449,7 +455,10 @@ void CarPeugeotE208::parseRowMerged()
         }
       }
       if (found)
+      {
+        liveData->params.moduleSohMinPerc = minSoh;
         liveData->params.sohPerc = minSoh;
+      }
       return;
     }
 
